@@ -1,0 +1,77 @@
+"""Is the Forever Bear site ready to go live? Standard library only.
+
+    python3 tools/preflight.py            the site itself: links, files, privacy, honest wording. Exit 1 on a fault
+    python3 tools/preflight.py --launch   the same, and everything that must be settled before launch (config.js)
+"""
+from __future__ import annotations
+
+import re
+import sys
+from html.parser import HTMLParser
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+
+
+class Page(HTMLParser):
+    def __init__(self, text):
+        super().__init__()
+        self.links, self.ids, self.no_alt = [], set(), 0
+        self.feed(text)
+
+    def handle_starttag(self, tag, attrs):
+        a = dict(attrs)
+        self.ids.add(a.get("id"))
+        self.links += [a[k] for k in ("href", "src") if a.get(k)]
+        self.no_alt += tag == "img" and "alt" not in a
+
+
+def faults() -> list[str]:
+    out, pages = [], {p.name: p.read_text(encoding="utf-8") for p in ROOT.glob("*.html")}
+    for name, text in pages.items():
+        page = Page(text)
+        for link in page.links:
+            path, _, anchor = link.partition("#")
+            if re.match(r"(https?:|//)", link):
+                out.append(f"{name} loads or links something from another site: {link}")
+            elif path and path != "./" and not (ROOT / path).is_file():
+                out.append(f"{name} points at {path}, which is missing")
+            elif anchor and not path and anchor not in page.ids:
+                out.append(f"{name} points at #{anchor}, which is missing")
+        if page.no_alt:
+            out.append(f"{name} has a picture without a description")
+    everything = "\n".join([*pages.values(), *((ROOT / f).read_text(encoding="utf-8") for f in ("site.js", "site.css", "config.js", "mee/twill.js"))])
+    if re.search(r"google-?analytics|gtag\(|fbq\(|document\.cookie|localStorage", everything, re.I):
+        out.append("there is a tracker, cookie or stored value; privacy.html says there is none")
+    home = pages["index.html"]
+    if 'value="lap-blanket"' in home or "Upcoming" not in home:
+        out.append("blankets must be shown as upcoming and not be for sale")
+    if re.search(r"\b(first|only) (company|maker|shop|bear maker)\b|testimonial|\d+ reviews", home, re.I):
+        out.append("the page claims something that cannot be shown to be true")
+    if "keepsake for an adult" not in home:
+        out.append("the page must say it is a keepsake for an adult")
+    return out
+
+
+def blockers() -> list[str]:
+    cfg = dict(re.findall(r"^\s*(\w+):\s*(\"[^\"]*\"|\w+)", (ROOT / "config.js").read_text(encoding="utf-8"), re.M))
+    val = lambda k: cfg.get(k, "").strip('"')  # noqa: E731
+    pages = "".join(p.read_text(encoding="utf-8") for p in ROOT.glob("*.html"))
+    rows = [(val("contactEmail"), "No contact email (config.js, contactEmail)"), (val("intakeEndpoint").startswith("https://"), "Nowhere to receive requests (config.js, intakeEndpoint)"),
+            (val("siteUrl").startswith("https://"), "No web address chosen (config.js, siteUrl)"), (val("requestsOpen") == "true", "Requests are closed (config.js, requestsOpen)"),
+            (val("legalReviewed") == "true", "A lawyer has not read the terms and privacy pages (config.js, legalReviewed)"),
+            (int(val("testBearsSewn") or 0) >= 3, "Fewer than 3 timed test bears are sewn (config.js, testBearsSewn)"), (val("safetyChecked") == "true", "Seams, eyes and labels are not checked (config.js, safetyChecked)"),
+            ("[To be" not in pages, "terms.html still has open points in [brackets]"), ('class="draft"' not in pages, "The legal pages are still marked Draft"),
+            ("design drawings" not in pages, "The pictures are drawings, not photographs of sewn bears"),
+            ("noindex" not in pages and "Disallow: /\n" not in (ROOT / "robots.txt").read_text(), "Search engines are still told to stay away (noindex, robots.txt)")]
+    return [words for ok, words in rows if not ok]
+
+
+if __name__ == "__main__":
+    bad = faults()
+    print("\n".join(f"FAULT  {x}" for x in bad) or "OK     The site holds together")
+    if "--launch" in sys.argv:
+        wait = blockers()
+        print("\n".join(f"OPEN   {x}" for x in wait) or "OK     Nothing is left to settle before launch")
+        bad += wait
+    raise SystemExit(1 if bad else 0)
