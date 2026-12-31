@@ -1,6 +1,6 @@
 // Twill, the Mee agent of Forever Bear (vMia: virtual micro interactive agent). Rev 1, 2026-12-27: a teddy bear sewn from
 //   shirts. Twill looks after the clothes: it counts them in, shows the family the cutting plan and says where each piece is.
-//   Says it is an AI by the "TWILL · AI agent" badge. No antenna. It moves slowly: no bursts, no sparkle rush.
+//   Says it is an AI by the "TWILL · AI agent" badge. Born with no antenna (house standard: "eliminate all antennae from all Mee agents"). It moves slowly: no bursts, no sparkle rush.
 //   Colour lane soft sage #93c795 on a deep green #0d160f, denim coat #33476a. Its history and its rig are in AGENT.md: this
 //   file is published with the Forever Bear website, so nothing private goes in it.
 //
