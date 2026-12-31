@@ -59,6 +59,14 @@
   const plan = () => PARTS.map(label);
   function idea() { const e = $("#idea"); e.hidden = false; e.textContent = "The bear you made above goes with your request, as an idea of the look"; }
 
+  // ---- the six bears, all in the same pattern ---------------------------------------------------------------------
+  const B = window.Bears, six = [...document.querySelectorAll(".six article")].map(el => {
+    const box = document.createElement("div"); box.className = "turner"; const im = el.querySelector("img"); im.before(box); box.append(im);
+    return new B.Turner(box, {style: el.dataset.bear, size: el.dataset.size}); });
+  let pattern = "mixed";
+  $("#next").addEventListener("click", () => { pattern = B.next(pattern); $("#pattern-name").textContent = B.PATTERNS[pattern]; six.forEach(x => x.show({pattern}));
+    document.querySelectorAll(".six h3 a").forEach(a => { a.href = `bear.html?cloth=${pattern}${a.hash}`; }); });
+
   // ---- Twill, the Ai agent ----------------------------------------------------------------------------------------
   const cv = $("#twill"), g = cv.getContext("2d"), calm = matchMedia("(prefers-reduced-motion: reduce)");
   let run = !calm.matches, seen = false, t = 0, last = 0;
@@ -77,6 +85,14 @@
   if (ready) $("#open-note").textContent = "We are welcoming our first twenty families now";
   else send.textContent = "Save my request";
   if (cfg.contactEmail) { const a = document.createElement("a"); a.href = "mailto:" + cfg.contactEmail; a.textContent = cfg.contactEmail; $("#mail").append(a); }
+  // arriving from a bear's own page: that bear is already chosen
+  const asked = new URLSearchParams(location.search), look = [];
+  if (asked.get("bear") in B.STYLES) {
+    form.elements.bear.value = asked.get("bear"); const cloth1 = asked.get("cloth");
+    if (cloth1 in B.PATTERNS) look.push(`Look: ${B.PATTERNS[cloth1].toLowerCase()}`);
+    if (asked.get("size") === "mini") look.push("Hoping for a mini as well");
+    if (look.length) { $("#idea").hidden = false; $("#idea").textContent = `${look.join(". ")}. This goes with your request, as an idea`; }
+  }
   const answer = (words, bad) => { say.textContent = words; say.className = "wide" + (bad ? " bad" : ""); };
   form.addEventListener("submit", async e => {
     e.preventDefault();
@@ -85,7 +101,7 @@
     const request = {   // the same fields the workshop reads
       kind: "forever-bear-request", version: 1, sent: new Date().toISOString(), bear: f.bear.value, founding: true, adult: f.adult.checked, terms: false,
       family: {name: f.name.value.trim(), email: f.email.value.trim(), for_person: f.for_person.value.trim(), notes: (f.blanket.checked ? "Hoping for a blanket when they are ready. " : "") + f.notes.value.trim()},
-      garments: f.garments.value.split("\n").map(x => x.trim()).filter(Boolean).slice(0, 20).map(name => ({name})), ideas: touched ? plan() : []};
+      garments: f.garments.value.split("\n").map(x => x.trim()).filter(Boolean).slice(0, 20).map(name => ({name})), ideas: [...look, ...(touched ? plan() : [])]};
     if (ready) {
       send.disabled = true;
       try { const r = await fetch(cfg.intakeEndpoint, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(request)}); if (!r.ok) throw 0;

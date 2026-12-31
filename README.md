@@ -3,6 +3,9 @@
 One static site, no build step. Open `index.html`, or run `python3 -m http.server` here.
 
 - `config.js`: everything to settle before launch (address, email, where requests go, sign-offs)
+- `bear.html`, `bear.js`: one bear up close (`bear.html#round-hugger`, `bear.html#round-hugger-mini`): size, patterns, extras, embroidery, warming pack, scent pack
+- `turn.js`: the bear that turns and the Next pattern button. Drawings are `img/turn/<bear>-<pattern>[-mini]-<1 to 12>.webp`, one every 30 degrees; a new pattern needs all twelve for every bear and size
+- `stitch.js`: draws words and small pictures as embroidery, in the browser. Nothing typed leaves the page
 - `site.js`: the bear visitors dress in cloth, Twill, and the founding-family request
 - `tools/preflight.py`: checks the site. `--preview` says if it can go up as a preview, `--launch` lists what still stands between it and taking requests
 - `.github/workflows/pages.yml`: publishes to GitHub Pages, by hand only, as a preview or as the launch, and refuses while anything that stage needs is open
@@ -31,4 +34,4 @@ To take it down: Settings, Pages, Unpublish site
 6. Choose where the launched site lives. GitHub's rules say Pages is not for running an online business or online shop, so settle this before requests open, and change `siteUrl` if the address changes
 7. If it stays on Pages: Actions, Publish the site, stage `launch`, type PUBLISH
 
-Fonts: Averia Serif Libre and Atkinson Hyperlegible, both under the SIL Open Font License (`fonts/`).
+Fonts: Averia Serif Libre, Atkinson Hyperlegible, Dancing Script and Caveat, all under the SIL Open Font License (`fonts/`).
