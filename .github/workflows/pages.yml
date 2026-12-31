@@ -1,0 +1,32 @@
+# Puts the site online with GitHub Pages. Runs only when someone presses Run workflow and types PUBLISH, and stops if
+# anything in tools/preflight.py --launch is still open.
+name: Publish the site
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: Type PUBLISH to put the site online
+        required: true
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency: pages
+jobs:
+  publish:
+    if: inputs.confirm == 'PUBLISH' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.out.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/preflight.py --launch
+      - run: mkdir public && cp -r *.html *.css *.js *.svg robots.txt .nojekyll img fonts mee public/
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+      - id: out
+        uses: actions/deploy-pages@v4
