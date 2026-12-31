@@ -1,16 +1,8 @@
-// Twill, the Mee agent of Forever Bear (keepsake bears and blankets sewn from a loved one's clothes; vMia: virtual micro
-//   interactive agent). Rev 1, 2026-12-27: a real teddy bear (Logan 2026-12-27, Claude project "Forever Bear": "create a teddy
-//   Mee"). Rev 0 (2026-12-26) was a small person in a hood with bear ears. Name and colour lane are still waiting on Logan.
-//   Logan 2026-12-26 12:18Z (Claude project "Forever Bear"): "It's a stuffed animal and blankets made out of deceased loved
-//   ones clothes" (PA:NEW, the Mee field left blank, so proposed). Twill looks after the clothes: it counts them in, shows
-//   the family the cutting plan and says where each piece is.
-// Built on Wade's rig (docs/Mee Agents/Wade/wade.js, Ticker's and Rova's rig before it): the same body, arms, strands and
-//   bubble; the travel props are left out and two sewing ones added. Born with no antenna (house standard, Logan 2026-12-02
-//   05:20Z: "eliminate all antennae from all Mee agents"). Says it is an AI by the "TWILL · AI agent" badge.
-// What is Twill's own: colour lane soft sage #93c795 on a deep sewing-room green #0d160f, a worn denim coat #33476a (hue 122:
-//   no free 40-degree lane is left; it sits in the widest gap, 30 degrees from Ferra, 28 from Doxie and 34 from Ticker, listed
-//   as known overlaps for Logan); head shape a teddy bear's own head sewn from four garments (chambray, striped shirt, flannel,
-//   cream cotton), two round ears, button eyes, a stitched nose, paws with pads and no fingers; bubble icon a heart patch that is stitched on, then a tick. It moves slowly: no bursts, no sparkle rush.
+// Twill, the Mee agent of Forever Bear (vMia: virtual micro interactive agent). Rev 1, 2026-12-27: a teddy bear sewn from
+//   shirts. Twill looks after the clothes: it counts them in, shows the family the cutting plan and says where each piece is.
+//   Says it is an AI by the "TWILL · AI agent" badge. No antenna. It moves slowly: no bursts, no sparkle rush.
+//   Colour lane soft sage #93c795 on a deep green #0d160f, denim coat #33476a. Its history and its rig are in AGENT.md: this
+//   file is published with the Forever Bear website, so nothing private goes in it.
 //
 // MeeTwill.draw(ctx, t, a, opts)   local space: feet at 0,0, head centre 0,-124. t = seconds, a = alpha.
 //   opts.coat   default MeeTwill.coats.fb (the coat in Forever Bear's colours)
