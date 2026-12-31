@@ -29,6 +29,13 @@ class Page(HTMLParser):
 
 def faults() -> list[str]:
     out, pages = [], {p.name: p.read_text(encoding="utf-8") for p in ROOT.glob("*.html")}
+    turn = (ROOT / "turn.js").read_text(encoding="utf-8")
+    named = lambda const: re.findall(r'[{,] ?"?([a-z-]+)"?: "', re.search(rf"const {const} = (\{{.*?\}});", turn)[1])
+    bears, cloths = named("STYLES"), named("PATTERNS")
+    styles = [f"#{b}" for b in bears]
+    gone = [f for b in bears for c in cloths for s in ("", "-mini") for i in range(1, 13) if not (ROOT / (f := f"img/turn/{b}-{c}{s}-{i}.webp")).is_file()]
+    if gone or len(bears) * len(cloths) < 2:
+        out.append(f"{len(gone)} drawings of the turning bears are missing, such as {gone[:1]}")
     for name, text in pages.items():
         page = Page(text)
         for link in page.links:
@@ -37,11 +44,13 @@ def faults() -> list[str]:
                 out.append(f"{name} loads or links something from another site: {link}")
             elif path and path != "./" and not (ROOT / path).is_file():
                 out.append(f"{name} points at {path}, which is missing")
-            elif anchor and not path and anchor not in page.ids:
+            elif anchor and path in pages and path != "bear.html" and f'id="{anchor}"' not in pages[path]:
+                out.append(f"{name} points at {path}#{anchor}, which is missing")
+            elif anchor and not path and anchor not in page.ids and f"#{anchor}" not in styles:
                 out.append(f"{name} points at #{anchor}, which is missing")
         if page.no_alt:
             out.append(f"{name} has a picture without a description")
-    everything = "\n".join([*pages.values(), *((ROOT / f).read_text(encoding="utf-8") for f in ("site.js", "site.css", "config.js", "mee/twill.js"))])
+    everything = "\n".join([*pages.values(), *((ROOT / f).read_text(encoding="utf-8") for f in ("site.js", "bear.js", "turn.js", "stitch.js", "site.css", "config.js", "mee/twill.js"))])
     if re.search(r"google-?analytics|gtag\(|fbq\(|document\.cookie|localStorage", everything, re.I):
         out.append("there is a tracker, cookie or stored value; privacy.html says there is none")
     home = pages["index.html"]
