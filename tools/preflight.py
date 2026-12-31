@@ -1,6 +1,7 @@
 """Is the Forever Bear site ready to go live? Standard library only.
 
     python3 tools/preflight.py            the site itself: links, files, privacy, honest wording. Exit 1 on a fault
+    python3 tools/preflight.py --preview  the same, and that a preview is honest: closed, marked draft, hidden from search
     python3 tools/preflight.py --launch   the same, and everything that must be settled before launch (config.js)
 """
 from __future__ import annotations
@@ -53,9 +54,24 @@ def faults() -> list[str]:
     return out
 
 
-def blockers() -> list[str]:
+def val(key: str) -> str:
     cfg = dict(re.findall(r"^\s*(\w+):\s*(\"[^\"]*\"|\w+)", (ROOT / "config.js").read_text(encoding="utf-8"), re.M))
-    val = lambda k: cfg.get(k, "").strip('"')  # noqa: E731
+    return cfg.get(key, "").strip('"')
+
+
+def preview_blockers() -> list[str]:
+    """A preview may go up before the launch points are settled, as long as it takes nothing and says what it is."""
+    pages = {p.name: p.read_text(encoding="utf-8") for p in ROOT.glob("*.html")}
+    rows = [(val("siteUrl").startswith("https://"), "No web address chosen (config.js, siteUrl)"),
+            (val("requestsOpen") == "false" and not val("intakeEndpoint"), "A preview takes no requests (config.js, requestsOpen and intakeEndpoint)"),
+            (val("legalReviewed") == "true" or all('class="draft"' in pages[p] for p in ("terms.html", "privacy.html")), "The legal pages must say Draft until a lawyer has read them"),
+            ("not taking orders yet" in pages["index.html"], "The first screen must say that no orders are taken yet"),
+            ("design drawings" in pages["index.html"], "The page must say that the pictures are drawings"),
+            (all("noindex" in t for t in pages.values()), "Every page of a preview needs noindex")]
+    return [words for ok, words in rows if not ok]
+
+
+def blockers() -> list[str]:
     pages = "".join(p.read_text(encoding="utf-8") for p in ROOT.glob("*.html"))
     rows = [(val("contactEmail"), "No contact email (config.js, contactEmail)"), (val("intakeEndpoint").startswith("https://"), "Nowhere to receive requests (config.js, intakeEndpoint)"),
             (val("siteUrl").startswith("https://"), "No web address chosen (config.js, siteUrl)"), (val("requestsOpen") == "true", "Requests are closed (config.js, requestsOpen)"),
@@ -70,6 +86,10 @@ def blockers() -> list[str]:
 if __name__ == "__main__":
     bad = faults()
     print("\n".join(f"FAULT  {x}" for x in bad) or "OK     The site holds together")
+    if "--preview" in sys.argv:
+        wait = preview_blockers()
+        print("\n".join(f"OPEN   {x}" for x in wait) or "OK     Ready to go up as a preview")
+        bad += wait
     if "--launch" in sys.argv:
         wait = blockers()
         print("\n".join(f"OPEN   {x}" for x in wait) or "OK     Nothing is left to settle before launch")

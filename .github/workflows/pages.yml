@@ -1,9 +1,14 @@
-# Puts the site online with GitHub Pages. Runs only when someone presses Run workflow and types PUBLISH, and stops if
-# anything in tools/preflight.py --launch is still open.
+# Puts the site online with GitHub Pages. Runs only when someone presses Run workflow, picks a stage and types PUBLISH.
+# preview: public, closed to requests, marked draft, hidden from search. launch: stops while any launch point is open.
 name: Publish the site
 on:
   workflow_dispatch:
     inputs:
+      stage:
+        description: preview takes no requests; launch needs every launch point settled
+        type: choice
+        options: [preview, launch]
+        default: preview
       confirm:
         description: Type PUBLISH to put the site online
         required: true
@@ -22,7 +27,9 @@ jobs:
       url: ${{ steps.out.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      - run: python3 tools/preflight.py --launch
+      - env:
+          STAGE: ${{ inputs.stage }}
+        run: python3 tools/preflight.py "--$STAGE"
       - run: mkdir public && cp -r *.html *.css *.js *.svg robots.txt .nojekyll img fonts mee public/
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
