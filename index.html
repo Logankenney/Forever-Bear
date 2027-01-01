@@ -6,7 +6,7 @@
 <meta name="description" content="Keepsake bears sewn from the shirts, jeans and pajamas of someone you love and miss. You approve the plan before anything is cut, and every scrap comes home.">
 <meta name="robots" content="noindex">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; connect-src 'self' https:; form-action 'self' mailto:; base-uri 'none'">
-<meta property="og:title" content="Forever Bear"><meta property="og:description" content="A bear made from the clothes they wore"><meta property="og:type" content="website">
+<meta property="og:title" content="Forever Bear"><meta property="og:description" content="A bear made from the clothes they wore"><meta property="og:type" content="website"><meta property="og:image" content="https://logankenney.github.io/Forever-Bear/img/share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="A patchwork bear in flannel, denim and a striped dress shirt"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#1d2a44">
 <link rel="icon" href="favicon.svg"><link rel="preload" href="fonts/averia-serif-libre-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="site.css">
@@ -14,19 +14,63 @@
 <body>
 <a class="skip" href="#main">Skip to the page</a>
 <header class="site"><a class="brand" href="#top"><img src="favicon.svg" alt="" width="40" height="40">Forever Bear</a>
-<nav aria-label="Main"><a href="#how">How it works</a><a href="#bears">Bears and prices</a><a href="#clothes">Their clothes</a><a href="#request">Founding families</a></nav></header>
+<nav aria-label="Main"><a href="#bears">Bears<span> and prices</span></a><a href="#how">How it works</a><a class="wide-only" href="#clothes">Their clothes</a><a class="wide-only" href="#questions">Questions</a></nav></header>
 
 <main id="main">
 <section class="hero" id="top">
   <div class="say">
     <h1>A bear made from the clothes they wore</h1>
-    <p class="lead">The flannel from cold mornings. The good pinstripe. Each part of the bear comes from a different piece, so all of it stays together, in something you can hold.</p>
-    <p><a class="btn" href="#request">Ask to be a founding family</a></p>
-    <p class="fine" id="open-note">We are not taking orders yet. Our first test bears come before anyone's clothes do</p>
+    <p class="lead">The flannel from cold mornings. The good pinstripe. Each part comes from a different piece, so all of it stays together in something you can hold.</p>
+    <p class="first"><button class="btn use-photo" type="button">Use a photo of their shirt</button></p>
+    <p class="fine">The photo stays on your device. Or pick from the cloth here, and touch the bear</p>
+    <p class="fine note" id="open-note">We are not taking orders yet. Our first test bears come before anyone's clothes do</p>
   </div>
-  <div class="maker" aria-labelledby="maker-h">
-    <div class="stage"><svg id="bear" viewBox="0 0 400 452" role="group" aria-label="A bear with nine cloth parts"></svg></div>
-    <div class="cloths"><h2 id="maker-h">Try it with your own in mind</h2><p id="maker-p">Pick a cloth, then touch a part of the bear</p><div id="swatches" role="radiogroup" aria-label="Cloth"></div><p id="maker-say" role="status"></p></div>
+  <div class="stand" id="stand">
+    <img class="poster" src="img/first-bear.webp" width="1040" height="1180" alt="" fetchpriority="high">
+    <canvas id="doll" tabindex="0" role="img" aria-label="The bear you are making"></canvas>
+    <p id="maker-say" role="status"></p>
+    <div class="stand-bar"><button type="button" id="turn-l" class="round" aria-label="Turn left" title="Turn left"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M15 5L8 12L15 19"/></svg></button><span>Drag to turn, touch a part to change its cloth</span><button type="button" id="turn-r" class="round" aria-label="Turn right" title="Turn right"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M9 5L16 12L9 19"/></svg></button></div>
+  </div>
+  <div class="tools-box" role="group" aria-label="Make your bear">
+    <div class="tabs" role="tablist" aria-label="Make your bear"><button type="button" role="tab" id="tab-cloth" aria-controls="p-cloth" aria-selected="true">Cloth</button><button type="button" role="tab" id="tab-bear" aria-controls="p-bear" aria-selected="false">Bear</button><button type="button" role="tab" id="tab-things" aria-controls="p-things" aria-selected="false">Extras</button><button type="button" role="tab" id="tab-words" aria-controls="p-words" aria-selected="false">Words</button></div>
+    <div role="tabpanel" id="p-cloth" aria-labelledby="tab-cloth">
+      <p class="chosen"><span id="cloth-name">Blue jeans</span><button type="button" class="line use-photo">Add a photo</button></p>
+      <div id="swatches" role="radiogroup" aria-label="Cloth"></div>
+      <div class="acts"><button type="button" class="line" id="start">Next pattern</button><button type="button" class="line" id="all">Use everywhere</button><button type="button" class="line" id="undo" disabled>Undo</button></div>
+      <details class="parts"><summary>Choose a part by name</summary><ul id="parts"></ul></details>
+    </div>
+    <div role="tabpanel" id="p-bear" aria-labelledby="tab-bear" hidden><div id="which" role="radiogroup" aria-label="Which bear"></div>
+      <label class="tick"><input type="checkbox" id="mini"><span><b>Add a mini, $165</b> From the same clothes, for a brother, a daughter, a friend</span></label></div>
+    <div role="tabpanel" id="p-things" aria-labelledby="tab-things" hidden><p class="hint">All of these come off. They can be made from their clothes too</p><div id="things"></div></div>
+    <div role="tabpanel" id="p-words" aria-labelledby="tab-words" hidden>
+      <label>Words to stitch<textarea id="w-words" rows="2" maxlength="60" placeholder="A name, a date, what they always said"></textarea></label>
+      <fieldset class="letters" id="w-letters"><legend>Lettering</legend></fieldset><fieldset class="threads" id="w-threads"><legend>Thread</legend></fieldset><fieldset class="pictures" id="w-pictures"><legend>Picture</legend></fieldset>
+      <fieldset class="under"><legend>Where</legend><label><input type="radio" name="maker-place" value="chest" checked><span>Chest</span></label><label id="place-foot"><input type="radio" name="maker-place" value="foot"><span>Foot</span></label></fieldset>
+      <p class="hint">Their own handwriting can be stitched from a card or a note. Embroidery has no price yet</p>
+    </div>
+    <div class="total"><p id="bill"></p><p class="acts"><a class="line strong" href="#request">Keep this plan</a><button type="button" class="line" id="save-pic">Save picture</button><button type="button" class="line open-plan">Open a plan</button></p></div>
+  </div>
+  <input type="file" id="photo" accept="image/*" hidden><input type="file" id="plan-file" accept=".html,text/html" hidden>
+</section>
+
+<dialog id="crop" aria-labelledby="crop-h"><form id="crop-form"><h2 id="crop-h">Choose a piece of the cloth</h2><p>Move the square over a flat part, away from buttons and folds</p>
+  <div class="crop-work"><canvas id="crop-pic" tabindex="0" role="img" aria-label="Your photo. Arrow keys move the square"></canvas><div><label>Size of the square<input type="range" id="crop-size" min="8" max="100" value="50"></label><canvas id="crop-tile" width="180" height="180" role="img" aria-label="How the cloth will repeat"></canvas><label>What is it?<input id="crop-name" maxlength="60" placeholder="His fishing shirt" autocomplete="off"></label></div></div>
+  <div class="acts"><button class="btn">Put it on the bear</button><button type="button" class="btn quiet" id="crop-no">Cancel</button></div></form></dialog>
+
+<section class="bears" id="bears">
+  <div class="wrap">
+    <h2>Three bears, two sizes, sewn one at a time</h2>
+    <p class="intro">These are design drawings made from our patterns. Photographs will replace them when the first bears are sewn. Prices are planned, and include the kit and shipping both ways within the lower 48 states</p>
+    <div class="cycle"><button class="btn" id="next" type="button">Next pattern</button><p role="status" id="pattern-name">A bit of everything</p></div>
+    <div class="six">
+      <article data-bear="sitting-bear" data-size="regular"><img src="img/turn/sitting-bear-mixed-1.webp" width="640" height="720" alt="Drawing of the Sitting Bear" loading="lazy"><h3><a href="bear.html#sitting-bear">Sitting Bear</a></h3><p>18 inches tall. Sits on a shelf, a chair or the other pillow</p><p class="price">$299</p></article>
+      <article data-bear="round-hugger" data-size="regular"><img src="img/turn/round-hugger-mixed-1.webp" width="640" height="720" alt="Drawing of the Round Hugger" loading="lazy"><h3><a href="bear.html#round-hugger">Round Hugger</a></h3><p>18 inches tall, and wide. The one to hold on to</p><p class="price">$299</p></article>
+      <article data-bear="long-legged-bear" data-size="regular"><img src="img/turn/long-legged-bear-mixed-1.webp" width="640" height="720" alt="Drawing of the Long-Legged Bear" loading="lazy"><h3><a href="bear.html#long-legged-bear">Long-Legged Bear</a></h3><p>24 inches tall. More room for sleeves, legs and long pieces</p><p class="price">$375</p></article>
+      <article data-bear="sitting-bear" data-size="mini"><img src="img/turn/sitting-bear-mixed-mini-1.webp" width="640" height="720" alt="Drawing of the Sitting Bear with its mini" loading="lazy"><h3><a href="bear.html#sitting-bear-mini">Mini Sitting Bear</a></h3><p>7 inches tall, shown beside the regular bear</p><p class="price">$165</p></article>
+      <article data-bear="round-hugger" data-size="mini"><img src="img/turn/round-hugger-mixed-mini-1.webp" width="640" height="720" alt="Drawing of the Round Hugger with its mini" loading="lazy"><h3><a href="bear.html#round-hugger-mini">Mini Round Hugger</a></h3><p>7 inches tall, shown beside the regular bear</p><p class="price">$165</p></article>
+      <article data-bear="long-legged-bear" data-size="mini"><img src="img/turn/long-legged-bear-mixed-mini-1.webp" width="640" height="720" alt="Drawing of the Long-Legged Bear with its mini" loading="lazy"><h3><a href="bear.html#long-legged-bear-mini">Mini Long-Legged Bear</a></h3><p>9 inches tall, shown beside the regular bear</p><p class="price">$165</p></article>
+    </div>
+    <p class="intro after">A mini is cut from the same clothes and made together with a regular bear, for a brother, a daughter, a friend. Open any bear to see its extras, embroidery, warming pack and scent pack</p>
   </div>
 </section>
 
@@ -50,41 +94,6 @@
   </div>
 </section>
 
-<section class="bears" id="bears">
-  <div class="wrap">
-    <h2>Three bears, two sizes, sewn one at a time</h2>
-    <p class="intro">These are design drawings made from our patterns. Photographs will replace them when the first bears are sewn. Prices are planned, and include the kit and shipping both ways within the lower 48 states</p>
-    <div class="cycle"><button class="btn" id="next" type="button">Next pattern</button><p role="status" id="pattern-name">A bit of everything</p></div>
-    <div class="six">
-      <article data-bear="sitting-bear" data-size="regular"><img src="img/turn/sitting-bear-mixed-1.webp" width="640" height="720" alt="Drawing of the Sitting Bear" loading="lazy"><h3><a href="bear.html#sitting-bear">Sitting Bear</a></h3><p>18 inches tall. Sits on a shelf, a chair or the other pillow</p><p class="price">$299</p></article>
-      <article data-bear="round-hugger" data-size="regular"><img src="img/turn/round-hugger-mixed-1.webp" width="640" height="720" alt="Drawing of the Round Hugger" loading="lazy"><h3><a href="bear.html#round-hugger">Round Hugger</a></h3><p>18 inches tall, and wide. The one to hold on to</p><p class="price">$299</p></article>
-      <article data-bear="long-legged-bear" data-size="regular"><img src="img/turn/long-legged-bear-mixed-1.webp" width="640" height="720" alt="Drawing of the Long-Legged Bear" loading="lazy"><h3><a href="bear.html#long-legged-bear">Long-Legged Bear</a></h3><p>24 inches tall. More room for sleeves, legs and long pieces</p><p class="price">$375</p></article>
-      <article data-bear="sitting-bear" data-size="mini"><img src="img/turn/sitting-bear-mixed-mini-1.webp" width="640" height="720" alt="Drawing of the Sitting Bear with its mini" loading="lazy"><h3><a href="bear.html#sitting-bear-mini">Mini Sitting Bear</a></h3><p>7 inches tall, shown beside the regular bear</p><p class="price">$165</p></article>
-      <article data-bear="round-hugger" data-size="mini"><img src="img/turn/round-hugger-mixed-mini-1.webp" width="640" height="720" alt="Drawing of the Round Hugger with its mini" loading="lazy"><h3><a href="bear.html#round-hugger-mini">Mini Round Hugger</a></h3><p>7 inches tall, shown beside the regular bear</p><p class="price">$165</p></article>
-      <article data-bear="long-legged-bear" data-size="mini"><img src="img/turn/long-legged-bear-mixed-mini-1.webp" width="640" height="720" alt="Drawing of the Long-Legged Bear with its mini" loading="lazy"><h3><a href="bear.html#long-legged-bear-mini">Mini Long-Legged Bear</a></h3><p>9 inches tall, shown beside the regular bear</p><p class="price">$165</p></article>
-    </div>
-    <p class="intro after">A mini is cut from the same clothes and made together with a regular bear, for a brother, a daughter, a friend. Open any bear to see its extras, embroidery, warming pack and scent pack</p>
-  </div>
-</section>
-
-<section class="extras" id="extras">
-  <div class="wrap">
-    <figure><img src="img/clothes.webp" width="2000" height="952" alt="Drawings of the three bears dressed: a pinstripe suit and hat, a floral dress and sun hat, a cardigan, scarf and flat cap" loading="lazy"></figure>
-    <h2>The hat they never took off</h2>
-    <div class="two">
-      <div><p>Clothes and small things can be made from theirs too, if you want them. They come off, so the bear underneath stays whole. The drawings also show things we are still working out.</p>
-      <table><caption>Planned extras</caption><tbody>
-        <tr><th scope="row">Tie, bow tie or headscarf</th><td>$19</td></tr><tr><th scope="row">Scarf</th><td>$29</td></tr><tr><th scope="row">String of beads</th><td>$32</td></tr><tr><th scope="row">Shirt front and tie</th><td>$49</td></tr>
-        <tr><th scope="row">Vest, flat cap or handbag</th><td>$79</td></tr><tr><th scope="row">Cardigan, fedora or sun hat</th><td>$98</td></tr></tbody></table></div>
-      <div class="later"><h3>Still being worked out</h3><p>Suit jacket and dress, after we have sewn one of each. Glasses and a cane, after they are tested. A small warming pack, only if it proves safe.</p>
-        <p><a href="bear.html#extras">See every extra up close</a></p>
-        <h3 id="hunting">Hunting set</h3><p>A camo vest and cap, binoculars and a mallard decoy, on any bear and in a man's or a woman's version. A soft felt gun with no moving parts can be added if it belongs in the picture. We will offer it after we have sewn one.</p>
-        <figure class="set"><img src="img/hunting-set.webp" width="880" height="1100" alt="Drawing of a flannel and denim bear in a camo vest and cap, with binoculars, a mallard decoy and a soft felt gun held upright" loading="lazy"></figure>
-        <h3 id="blankets">Blankets <span class="soon">Upcoming</span></h3><p>A lap or throw blanket from the same kind of clothes. We will make the bears well first. Tell us in your request if a blanket is what you were hoping for, and we will write when they are ready.</p></div>
-    </div>
-  </div>
-</section>
-
 <section class="clothes" id="clothes">
   <div class="wrap">
     <h2>Which clothes to choose</h2>
@@ -96,6 +105,20 @@
       <div><dt>We send it back, sealed</dt><dd>Clothing with mold or stains from the body. We will not wash it or throw it away</dd></div>
     </dl>
     <p class="scent"><strong>If it still smells like them,</strong> set one piece aside before anyone washes anything. Tell us, and it stays unwashed.</p>
+  </div>
+</section>
+
+<section class="extras" id="extras">
+  <div class="wrap">
+    <figure><img src="img/clothes.webp" width="2000" height="952" alt="Drawings of the three bears dressed: a pinstripe suit and hat, a floral dress and sun hat, a cardigan, scarf and flat cap" loading="lazy"></figure>
+    <h2>The hat they never took off</h2>
+    <p class="intro">Small things can be made from their clothes too. They come off, so the bear underneath stays whole. <a href="bear.html#extras">See every extra up close</a></p>
+    <div class="trio">
+      <div><figure class="set"><img src="img/hunting-set.webp" width="880" height="1100" alt="Drawing of a flannel and denim bear in a camo vest and cap, with binoculars, a mallard decoy and a soft felt gun held upright" loading="lazy"></figure></div>
+      <div><h3 id="hunting">Hunting set</h3><p>A camo vest and cap, binoculars and a mallard decoy, on any bear and in a man's or a woman's version. A soft felt gun with no moving parts can be added if it belongs in the picture. We will offer it after we have sewn one.</p>
+        <h3>Warmth and scent</h3><p>A small warming pack, only if it proves safe, and a pack for the smell of them. <a href="bear.html#warmth">How they would work</a></p>
+        <h3 id="blankets">Blankets <span class="soon">Upcoming</span></h3><p>A lap or throw blanket from the same kind of clothes. We will make the bears well first.</p></div>
+    </div>
   </div>
 </section>
 
@@ -113,28 +136,27 @@
 
 <section class="request" id="request">
   <div class="wrap two">
-    <div><h2>Be one of our first twenty families</h2>
-      <p>Founding families pay $249 for any regular bear. In return, we ask you to be patient with us and to tell us honestly how it felt.</p>
-      <p>Sending this is not an order and there is nothing to pay. We answer by hand, usually with a question or two.</p>
-      <p>Please keep the clothes at home until you hear from us.</p></div>
+    <div class="beside"><h2>Keep your plan</h2>
+      <figure><img id="plan-pic" src="img/first-bear.webp" width="640" height="730" alt="The bear you are making"></figure>
+      <p>Your plan shows this bear, which cloth goes where, your words and the planned price. It opens in any browser, so a brother or a friend can see it too.</p>
+      <p><strong>Not ready yet? That is alright.</strong> There is no date by which this has to be decided. <button type="button" class="text open-plan">Open a plan</button> whenever you want to come back to it.</p></div>
     <form id="form" novalidate>
-      <label>Your name<input name="name" autocomplete="name" required></label>
-      <label>Email<input name="email" type="email" autocomplete="email" required></label>
-      <label>Who is it for?<span>Their first name is enough</span><input name="for_person"></label>
-      <label>Which bear?<select name="bear"><option value="sitting-bear">Sitting Bear</option><option value="round-hugger">Round Hugger</option><option value="long-legged-bear">Long-Legged Bear</option></select></label>
-      <label class="wide">The clothes you have in mind<span>One on each line</span><textarea name="garments" rows="4" placeholder="Blue plaid shirt, keep the pocket"></textarea></label>
-      <label class="wide">Anything you would like us to know<textarea name="notes" rows="3"></textarea></label>
-      <p class="wide idea" id="idea" hidden></p>
-      <label class="tick wide"><input type="checkbox" name="blanket"> Write to me when blankets are ready</label>
+      <p class="wide" id="request-note">We are not taking requests yet, so nothing here is sent to us. Fill in as much or as little as you like</p>
+      <label>Who is it for?<span>Their first name is enough</span><input name="for_person" autocomplete="off"></label>
+      <label>Your name<span>So we know who to answer</span><input name="name" autocomplete="name"></label>
+      <label class="wide when-open">Email<input name="email" type="email" autocomplete="email"></label>
+      <label class="wide">The clothes you have in mind<span>One on each line. Clothes you added as a photo are already counted</span><textarea name="garments" rows="4" placeholder="Blue plaid shirt, keep the pocket"></textarea></label>
+      <label class="wide">Anything about them, or anything we should know<textarea name="notes" rows="3"></textarea></label>
+      <label class="tick wide"><input type="checkbox" name="blanket"> I was hoping for a blanket</label>
       <label class="tick wide"><input type="checkbox" name="adult" required> This will be a keepsake for an adult, not a toy for a child</label>
       <p class="wide"><button class="btn" id="send">Send my request</button></p>
       <p class="wide" id="form-say" role="status"></p>
-      <p class="wide fine">We use what you write only to answer you. <a href="privacy.html">How we look after it</a></p>
+      <p class="wide fine">Founding families, our first twenty, pay $249 for any regular bear. Please keep the clothes at home until you hear from us. <a href="privacy.html">How we look after what you write</a></p>
     </form>
   </div>
 </section>
 </main>
 <footer><div class="wrap"><p>Forever Bear<br><span id="mail"></span></p><p>If today is a hard one and you are in the United States, you can call or text 988 at any hour and talk with someone</p><p><a href="privacy.html">Privacy</a> <a href="terms.html">Terms</a></p></div></footer>
-<script src="config.js"></script><script src="mee/twill.js"></script><script src="turn.js"></script><script src="site.js"></script>
+<script src="config.js"></script><script src="mee/twill.js"></script><script src="turn.js"></script><script src="stitch.js"></script><script src="doll.js"></script><script src="maker.js"></script><script src="site.js"></script>
 </body>
 </html>
