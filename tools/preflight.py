@@ -50,7 +50,14 @@ def faults() -> list[str]:
                 out.append(f"{name} points at #{anchor}, which is missing")
         if page.no_alt:
             out.append(f"{name} has a picture without a description")
-    everything = "\n".join([*pages.values(), *((ROOT / f).read_text(encoding="utf-8") for f in ("site.js", "bear.js", "turn.js", "stitch.js", "site.css", "config.js", "mee/twill.js"))])
+    maker = (ROOT / "maker.js").read_text(encoding="utf-8")
+    things = dict(re.findall(r'"?([a-z-]+)"?: \["[A-Z][^"]*", (?:\d+|SEWN|TEST), "[a-z ]+"(?:, "([a-z-]+)")?\]', maker))
+    cloth = {c for look in re.findall(r'"([a-z0-9]+(?: [a-z0-9]+){13})"', maker) for c in look.split()} | set(re.findall(r'(\w+): "', maker[maker.index("const CLOTH"):maker.index("const BEARS")]))
+    need = [f"models/{b}.bear" for b in bears] + [f"models/{b}-{t}.bear" for t, only in things.items() for b in bears if only in ("", b)] + [f"img/fabric/{c}.webp" for c in cloth] + ["img/first-bear.webp", "img/share.jpg"]
+    gone = [f for f in need if not (ROOT / f).is_file()]
+    if gone or len(things) < 18 or len(cloth) < 28:
+        out.append(f"{len(gone)} files of the bear maker are missing, such as {gone[:3]}")
+    everything = "\n".join([*pages.values(), *((ROOT / f).read_text(encoding="utf-8") for f in ("site.js", "maker.js", "doll.js", "bear.js", "turn.js", "stitch.js", "site.css", "config.js", "mee/twill.js"))])
     if re.search(r"google-?analytics|gtag\(|fbq\(|document\.cookie|localStorage", everything, re.I):
         out.append("there is a tracker, cookie or stored value; privacy.html says there is none")
     home = pages["index.html"]

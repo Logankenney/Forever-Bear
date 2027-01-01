@@ -21,7 +21,7 @@
     pick.querySelector(`[value="${at.pattern}"]`).checked = true; $(`[name=size][value=${at.size}]`).checked = true;
     document.querySelectorAll("#styles a").forEach(a => { const me = a.hash === "#" + at.style; if (me) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
     document.querySelectorAll(".mini-note").forEach(e => { e.hidden = !mini; });
-    $("#ask").href = `index.html?bear=${at.style}&size=${at.size}&cloth=${at.pattern}#request`;
+    $("#ask").href = `index.html?bear=${at.style}&size=${at.size}&cloth=${at.pattern}#top`;
   }
   function read() { const m = location.hash.slice(1).match(/^(sitting-bear|round-hugger|long-legged-bear)(-mini)?$/); if (m) { at.style = m[1]; at.size = m[2] ? "mini" : "regular"; } paint(); }
   const keep = () => history.replaceState(null, "", `#${at.style}${at.size === "mini" ? "-mini" : ""}`);

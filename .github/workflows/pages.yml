@@ -30,7 +30,7 @@ jobs:
       - env:
           STAGE: ${{ inputs.stage }}
         run: python3 tools/preflight.py "--$STAGE"
-      - run: mkdir public && cp -r *.html *.css *.js *.svg robots.txt .nojekyll img fonts mee public/
+      - run: mkdir public && cp -r *.html *.css *.js *.svg robots.txt .nojekyll img fonts mee models public/
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
