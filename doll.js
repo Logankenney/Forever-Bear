@@ -42,7 +42,7 @@ precision mediump float; void main(){}`;
   // where words can be stitched: the pieces, and a square on them (across, up, size; a size below zero is read from behind).
   // The Sitting Bear shows its foot pads. The other two stand on theirs, so the words go on the front of the foot
   const feet = (x, z, k, pad) => ({left: [pad ? /^Foot pad R/ : /^Leg .*R$/, [-x, z, k]], right: [pad ? /^Foot pad L/ : /^Leg .*L$/, [x, z, k]]}), back = (z, k) => ({back: [/^Body back/, [0, z, -k]]});
-  const PLACES = {"sitting-bear": {...feet(116, -176, 70, true), ...back(-62, 145)}, "round-hugger": {...feet(64, -176, 60), ...back(-20, 145)}, "long-legged-bear": {...feet(61, -262, 46), ...back(72, 102)}};
+  const PLACES = {"sitting-bear": {...feet(116, -176, 70, true), ...back(-24, 144)}, "round-hugger": {...feet(64, -176, 60), ...back(-8, 128)}, "long-legged-bear": {...feet(61, -262, 46), ...back(81, 106)}};
   const IDS = Object.keys(PARTS), SUN = unit([-.5, -.72, .95]);
 
   class Doll {
