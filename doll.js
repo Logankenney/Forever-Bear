@@ -42,7 +42,7 @@ precision mediump float; void main(){}`;
   // where words can be stitched: the pieces, and a square on them (across, up, size; a size below zero is read from behind).
   // The Sitting Bear shows its foot pads. The other two stand on theirs, so the words go on the front of the foot
   const feet = (x, z, k, pad) => ({left: [pad ? /^Foot pad R/ : /^Leg .*R$/, [-x, z, k]], right: [pad ? /^Foot pad L/ : /^Leg .*L$/, [x, z, k]]}), back = (z, k) => ({back: [/^Body back/, [0, z, -k]]});
-  const PLACES = {"sitting-bear": {...feet(116, -176, 70, true), ...back(-62, 145)}, "round-hugger": {...feet(64, -176, 60), ...back(-20, 145)}, "long-legged-bear": {...feet(61, -262, 46), ...back(72, 102)}};
+  const PLACES = {"sitting-bear": {...feet(116, -176, 70, true), ...back(-24, 144)}, "round-hugger": {...feet(64, -176, 60), ...back(-8, 128)}, "long-legged-bear": {...feet(61, -262, 46), ...back(81, 106)}};
   const IDS = Object.keys(PARTS), SUN = unit([-.5, -.72, .95]);
 
   class Doll {
@@ -80,7 +80,7 @@ precision mediump float; void main(){}`;
     draw() { if (!this.due && !this.gone) this.due = requestAnimationFrame(() => { this.due = 0; if (this.gone) return; const r = Math.min(2, devicePixelRatio || 1), w = Math.round(this.c.clientWidth * r), h = Math.round(this.c.clientHeight * r); if (!w || !this.bear) return; if (this.c.width !== w || this.c.height !== h) { this.c.width = w; this.c.height = h; } this.paint(); }); }
     views(yaw) {
       const b = this.bear, H = b.top - b.floor, asp = this.c.width / this.c.height, pair = this.mini, wide = pair ? 1.42 : this.name === "long-legged-bear" ? .8 : .98, fov = .30;
-      const need = Math.max(H * 1.2, H * wide / asp), dist = need / 2 / Math.tan(fov / 2), mid = [0, 0, b.floor + H * .485], eye = [0, -dist * .985, mid[2] + dist * .17], X = pair ? H * .2 : 0;
+      const need = Math.max(H * 1.2, H * wide / asp) * (this.extras && this.extras.some(x => x.includes("-set-")) ? 1.13 : 1), dist = need / 2 / Math.tan(fov / 2), mid = [0, 0, b.floor + H * .485], eye = [0, -dist * .985, mid[2] + dist * .17], X = pair ? H * .2 : 0;
       this.V = mul(lens(fov, asp, dist - 700, dist + 900), look(eye, mid)); this.eye = eye; const s = mid.map((x, i) => x + SUN[i] * 900); this.L = mul(flat(H * (pair ? .98 : .78), 100, 1900), look(s, mid));
       this.Ms = [turn(yaw, 1, X, 0, 0)]; if (pair) { const k = b.mini; this.Ms.push(turn(yaw + .17, k, X - H * (this.name === "long-legged-bear" ? .56 : .66), -H * .14, b.floor * (1 - k))); } this.pairX = X;
     }
