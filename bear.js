@@ -34,6 +34,17 @@
   const from = new URLSearchParams(location.search).get("cloth"); if (from in B.PATTERNS) at.pattern = from;
   read();
 
+  // ---- the activity sets ------------------------------------------------------------------------------------------
+  const el = (t, a = {}, ...k) => { const e = Object.assign(document.createElement(t), a); e.append(...k); return e; };
+  for (const [id, t] of Object.entries(window.Sets)) {
+    const im = el("img", {width: 600, height: 667, loading: "lazy"}), look = el("p"), price = el("b");
+    const wear = who => { im.src = `img/sets/${id}-${who}.webp`; im.alt = `${t.name}, ${who}'s version, on the ${B.STYLES[t.bear]}`; look.textContent = `${t.look[who]}. ${t.has}`; price.textContent = "$" + t.price[who]; };
+    const pick = ["man", "woman"].map(who => { const r = el("input", {type: "radio", name: "who-" + id, value: who, checked: who === t.first}); r.addEventListener("change", () => wear(who)); return el("label", {}, r, el("span", {textContent: who === "man" ? "Man's version" : "Woman's version"})); });
+    wear(t.first);
+    $("#set-list").append(el("article", {}, im, el("div", {className: "head"}, el("h3", {textContent: t.name}), price), el("fieldset", {className: "under"}, el("legend", {textContent: `${t.name}, which version`}), ...pick), look,
+      ...Object.entries(window.Sets.more).filter(([k]) => t[k]).map(([, [name, cents, line]]) => el("p", {className: "add"}, el("b", {textContent: `${name}, $${cents}`}), ` ${line}`))));
+  }
+
   // ---- the embroidery table. Nothing typed here leaves the page ---------------------------------------------------
   const o = {words: $("#words").value, letters: "print", thread: "cream", picture: "heart"}, hoop = $("#hoop"), cv = $("#stitches");
   function choice(box, name, list, first, face) {
